@@ -1,0 +1,3 @@
+data/*.bin binary
+data/*.idx binary
+data/names.txt binary

@@ -1,0 +1,22 @@
+name: Rust and data
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: sha256sum -c SHA256SUMS
+      - run: python3 tools/check_data.py
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - run: cargo +stable fmt --check
+      - run: cargo +stable clippy --locked --all-targets -- -D warnings
+      - run: |
+          for flags in '' catalog theory statistics catalog,theory catalog,statistics theory,statistics catalog,theory,statistics; do
+            cargo +stable test --release --locked --no-default-features --features "$flags"
+          done
+      - run: RUSTDOCFLAGS="-D warnings" cargo +stable doc --locked --no-deps

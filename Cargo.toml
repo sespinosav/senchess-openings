@@ -1,0 +1,22 @@
+[package]
+name = "senchess-openings"
+version = "0.1.0"
+edition = "2024"
+description = "Local chess opening names, engine variations and aggregate game statistics"
+license = "MIT"
+repository = "https://github.com/sespinosav/senchess-openings"
+keywords = ["chess", "openings", "eco", "statistics", "stockfish"]
+include = ["src/**", "data/**", "examples/**", "tests/**", "README.md", "LICENSE", "DATA.md", "Cargo.toml"]
+
+[features]
+default = ["catalog", "theory", "statistics"]
+catalog = []
+theory = []
+statistics = []
+
+[dependencies]
+senchess-rules-engine = { git = "https://github.com/sespinosav/senchess-rules-engine", tag = "v1.0.1", default-features = false }
+
+[[example]]
+name = "measure"
+required-features = ["catalog", "theory", "statistics"]
