@@ -1,6 +1,6 @@
 //! Historical frequencies from rated games. Each observation is one played ply.
 use crate::{
-    Board,
+    PositionKey,
     index::{rows, text, u32le},
 };
 
@@ -57,10 +57,10 @@ impl Observation {
         u64::from(self.white) + u64::from(self.draws) + u64::from(self.black)
     }
 }
-impl Board {
+impl PositionKey {
     /// All nonempty move/segment cells. No row indicates missing evidence.
     pub fn statistics(&self) -> impl ExactSizeIterator<Item = Observation> + use<> {
-        rows(&self.key, DIRECTORY, DATA, 20).map(|r| Observation {
+        rows(self.as_bytes(), DIRECTORY, DATA, 20).map(|r| Observation {
             uci: text(&r[..5]),
             speed: [Speed::Bullet, Speed::Blitz, Speed::Rapid, Speed::Classical][r[5] as usize],
             band: Band(r[6]),

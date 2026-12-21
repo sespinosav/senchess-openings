@@ -14,9 +14,12 @@ jobs:
       - run: python3 tools/check_data.py
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
       - run: cargo +stable fmt --check
-      - run: cargo +stable clippy --locked --all-targets -- -D warnings
+      - run: RUSTUP_TOOLCHAIN=stable sh tools/check_consumer.sh
       - run: |
-          for flags in '' catalog theory statistics catalog,theory catalog,statistics theory,statistics catalog,theory,statistics; do
-            cargo +stable test --release --locked --no-default-features --features "$flags"
+          for base in '' catalog theory statistics catalog,theory catalog,statistics theory,statistics catalog,theory,statistics; do
+            for flags in "$base" "${base:+$base,}rules"; do
+              cargo +stable test --release --locked --no-default-features --features "$flags"
+              cargo +stable clippy --locked --all-targets --no-default-features --features "$flags" -- -D warnings
+            done
           done
-      - run: RUSTDOCFLAGS="-D warnings" cargo +stable doc --locked --no-deps
+      - run: RUSTDOCFLAGS="-D warnings" cargo +stable doc --locked --no-deps --all-features

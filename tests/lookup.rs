@@ -1,3 +1,5 @@
+#![cfg(feature = "rules")]
+
 use senchess_openings::Board;
 
 #[test]

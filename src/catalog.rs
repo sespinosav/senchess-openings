@@ -1,6 +1,6 @@
 //! Named lines, exact move order, and all occurrences of a position.
 use crate::{
-    Board,
+    PositionKey,
     index::{rows, u16le, u32le},
 };
 static NAMES: &str = include_str!("../data/names.txt");
@@ -41,7 +41,7 @@ impl Line {
         self.field(3)
     }
     /// Every compatible (zero-based ply offset, next move) on this route.
-    pub fn continuations(self, b: &Board) -> impl Iterator<Item = (usize, &'static str)> {
+    pub fn continuations(self, b: &PositionKey) -> impl Iterator<Item = (usize, &'static str)> {
         b.routes().filter_map(move |r| {
             if r.line == self {
                 Some((r.ply, r.next?))
@@ -102,10 +102,10 @@ pub struct Occurrence {
     /// Next UCI, absent at an endpoint.
     pub next: Option<&'static str>,
 }
-impl Board {
+impl PositionKey {
     /// Every compatible occurrence across all move orders, including endpoints.
     pub fn routes(&self) -> impl Iterator<Item = Occurrence> + use<> {
-        rows(&self.key, DIRECTORY, MATCHES, 3).map(|r| {
+        rows(self.as_bytes(), DIRECTORY, MATCHES, 3).map(|r| {
             let line = Line(u16le(r));
             let ply = r[2] as usize;
             Occurrence {

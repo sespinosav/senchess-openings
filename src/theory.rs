@@ -1,6 +1,6 @@
 //! Bounded offline analysis. Scores are estimates from the original mover's perspective.
 use crate::{
-    Board,
+    PositionKey,
     index::{rows, text, u32le},
 };
 static DIRECTORY: &[u8] = include_bytes!("../data/theory.idx");
@@ -40,10 +40,10 @@ pub struct Variation {
     /// Nodes reported by the engine for this result.
     pub nodes: u32,
 }
-impl Board {
+impl PositionKey {
     /// Up to three lines in engine order. Absence means no published evaluation.
     pub fn theory(&self) -> impl ExactSizeIterator<Item = Variation> + use<> {
-        rows(&self.key, DIRECTORY, DATA, 56).map(|r| {
+        rows(self.as_bytes(), DIRECTORY, DATA, 56).map(|r| {
             let v = i16::from_le_bytes([r[2], r[3]]);
             let pv = text(&r[8..]);
             Variation {

@@ -1,6 +1,6 @@
 [package]
 name = "senchess-openings"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "Local chess opening names, engine variations and aggregate game statistics"
 license = "MIT"
@@ -13,10 +13,15 @@ default = ["catalog", "theory", "statistics"]
 catalog = []
 theory = []
 statistics = []
+rules = ["dep:senchess-rules-engine"]
 
 [dependencies]
-senchess-rules-engine = { git = "https://github.com/sespinosav/senchess-rules-engine", tag = "v1.0.1", default-features = false }
+senchess-rules-engine = { git = "https://github.com/sespinosav/senchess-rules-engine", tag = "v1.0.1", default-features = false, optional = true }
 
 [[example]]
 name = "measure"
-required-features = ["catalog", "theory", "statistics"]
+required-features = ["catalog", "theory", "statistics", "rules"]
+
+[[example]]
+name = "explore"
+required-features = ["rules"]
